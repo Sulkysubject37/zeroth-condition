@@ -1,11 +1,12 @@
 {
     "grid_size": 1024,
-    "Du": 0.16,
-    "Dv": 0.08,
-    "F_start": 0.060,
-    "F_end": 0.072,
-    "k": 0.062,
     "dt": 1.0,
     "steps": 10000,
-    "seed": 42
+    "Du": 0.16,
+    "Dv": 0.08,
+    "F_start": 0.035,
+    "F_end": 0.040,
+    "k": 0.060,
+    "output_dir": "outputs/",
+    "intermediate_interval": 1000
 }

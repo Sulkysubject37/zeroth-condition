@@ -1,13 +1,13 @@
 # Zeroth Condition Manifesto
 
-Art is not generated.
-It is derived.
+## Governed, Not Generated
+All artifacts in this archive are derived from explicit mathematical laws. Stochastic generation, neural networks, diffusion models, and trained systems are prohibited.
 
-Every structure presented in this repository is the inevitable
-consequence of an initial state evolving under explicit governing laws.
+## Determinism
+Numerical determinism is mandatory. Every artifact must be reproducible from an initial condition, a governing equation, and a deterministic parameter path.
 
-Nothing here is arbitrary.
-Nothing is decorative.
-Nothing is trained.
+## Reproducibility
+A system is only valid if it can be reconstructed exactly from its source code and configuration.
 
-Governed, Not Generated.
+## Transparency
+The underlying logic must be accessible and human-readable. Documentation is cold and technical.
