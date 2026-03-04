@@ -3,14 +3,10 @@ add_executable(U001-emergent-instability
     cpp/gray_scott.cpp
 )
 
-target_link_libraries(U001-emergent-instability
-    PRIVATE
-    nlohmann_json::nlohmann_json
-)
-
 target_include_directories(U001-emergent-instability
     PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/cpp
+    ${CMAKE_SOURCE_DIR}/core/include
 )
 
 set_target_properties(U001-emergent-instability PROPERTIES

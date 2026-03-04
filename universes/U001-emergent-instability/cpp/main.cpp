@@ -26,11 +26,9 @@ int main(int argc, char* argv[]) {
         params.steps = data.at("steps").get<int>();
         params.Du = data.at("Du").get<double>();
         params.Dv = data.at("Dv").get<double>();
-        params.F_start = data.at("F_start").get<double>();
-        params.F_end = data.at("F_end").get<double>();
-        params.k = data.at("k").get<double>();
-        params.output_dir = data.at("output_dir").get<std::string>();
-        params.intermediate_interval = data.at("intermediate_interval").get<int>();
+        params.F_path = data.at("F_path").get<std::vector<double>>();
+        params.k_path = data.at("k_path").get<std::vector<double>>();
+        params.video_frames = data.at("video_frames").get<int>();
 
         GrayScott simulation(params);
         simulation.run();

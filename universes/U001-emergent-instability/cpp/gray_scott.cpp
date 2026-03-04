@@ -1,11 +1,8 @@
 #include "gray_scott.hpp"
 #include <iostream>
-#include <fstream>
 #include <cmath>
 #include <algorithm>
-#include <filesystem>
-
-namespace fs = std::filesystem;
+#include <stdexcept>
 
 GrayScott::GrayScott(const Parameters& params) : params_(params), N(params.grid_size) {
     u_.resize(N * N, 1.0);
@@ -16,29 +13,25 @@ GrayScott::GrayScott(const Parameters& params) : params_(params), N(params.grid_
 }
 
 void GrayScott::initialize() {
-    int center = N / 2;
-    int offset = N / 4;
-    double sigma = N / 20.0;
-    
-    // Two symmetric Gaussian perturbations
-    auto perturb = [&](int cx, int cy) {
+    int center_x = N / 2;
+    int center_y = N / 2;
+    auto perturb = [&](int cx, int cy, double amp, double sigma) {
         for (int i = 0; i < N; ++i) {
             for (int j = 0; j < N; ++j) {
                 double dx = i - cx;
                 double dy = j - cy;
-                double val = std::exp(-(dx * dx + dy * dy) / (2 * sigma * sigma));
-                if (val > 0.01) {
-                    u_[i * N + j] -= 0.5 * val;
-                    v_[i * N + j] += 0.25 * val;
+                double dist_sq = dx * dx + dy * dy;
+                double val = std::exp(-dist_sq / (2 * sigma * sigma));
+                if (val > 0.85) val = 0.85;
+                if (val > 0.005) {
+                    u_[i * N + j] -= 0.5 * val * amp;
+                    v_[i * N + j] += 0.25 * val * amp;
                 }
             }
         }
     };
-
-    perturb(center - offset, center - offset);
-    perturb(center + offset, center + offset);
-
-    // Ensure u, v are clamped to [0, 1]
+    perturb(center_x - 350, center_y - 200, 1.0, 40.0);
+    perturb(center_x + 250, center_y + 300, 0.93, 50.0);
     for (int i = 0; i < N * N; ++i) {
         u_[i] = std::clamp(u_[i], 0.0, 1.0);
         v_[i] = std::clamp(v_[i], 0.0, 1.0);
@@ -46,31 +39,28 @@ void GrayScott::initialize() {
 }
 
 double GrayScott::laplacian(const std::vector<double>& field, int x, int y) const {
-    double l = 0.0;
-    
-    // Explicit finite difference Laplacian with periodic boundary conditions
     int xm1 = (x - 1 + N) % N;
     int xp1 = (x + 1) % N;
     int ym1 = (y - 1 + N) % N;
     int yp1 = (y + 1) % N;
-
-    l += field[xm1 * N + y];
-    l += field[xp1 * N + y];
-    l += field[x * N + ym1];
-    l += field[x * N + yp1];
-    l -= 4.0 * field[x * N + y];
-
-    return l;
+    int idx = x * N + y;
+    double lx = 1.03 * (field[xm1 * N + y] + field[xp1 * N + y] - 2.0 * field[idx]);
+    double ly = (field[x * N + ym1] + field[x * N + yp1] - 2.0 * field[idx]);
+    return lx + ly;
 }
 
 void GrayScott::step(int current_step) {
-    double F_progress = static_cast<double>(current_step) / params_.steps;
-    double current_F = params_.F_start + F_progress * (params_.F_end - params_.F_start);
-    double k = params_.k;
+    double s = static_cast<double>(current_step) / params_.steps;
+    double current_F, current_k;
+    double points[] = {0.0, 0.35, 0.50, 0.65, 0.75, 0.85, 0.95, 1.0};
+    int i = 0;
+    while (i < 7 && s > points[i+1]) i++;
+    double t = (s - points[i]) / (points[i+1] - points[i]);
+    current_F = params_.F_path[i] + t * (params_.F_path[i+1] - params_.F_path[i]);
+    current_k = params_.k_path[i] + t * (params_.k_path[i+1] - params_.k_path[i]);
     double dt = params_.dt;
     double Du = params_.Du;
     double Dv = params_.Dv;
-
     for (int i = 0; i < N; ++i) {
         for (int j = 0; j < N; ++j) {
             int idx = i * N + j;
@@ -79,38 +69,30 @@ void GrayScott::step(int current_step) {
             double uvv = u * v * v;
             double lu = laplacian(u_, i, j);
             double lv = laplacian(v_, i, j);
-
             next_u_[idx] = u + (Du * lu - uvv + current_F * (1.0 - u)) * dt;
-            next_v_[idx] = v + (Dv * lv + uvv - (current_F + k) * v) * dt;
+            next_v_[idx] = v + (Dv * lv + uvv - (current_F + current_k) * v) * dt;
         }
     }
-
     u_.swap(next_u_);
     v_.swap(next_v_);
 }
 
-void GrayScott::save_state(const std::string& filename) const {
-    fs::path p(params_.output_dir);
-    if (!fs::exists(p)) {
-        fs::create_directories(p);
-    }
-    std::ofstream out(p / filename, std::ios::binary);
-    if (!out) {
-        throw std::runtime_error("Cannot open output file: " + (p / filename).string());
-    }
-    out.write(reinterpret_cast<const char*>(v_.data()), v_.size() * sizeof(double));
+void GrayScott::stream_frame(int current_step) const {
+    uint32_t step_val = current_step;
+    std::cout.write(reinterpret_cast<const char*>(&step_val), sizeof(step_val));
+    std::vector<float> v_float(N * N);
+    for (int i = 0; i < N * N; ++i) v_float[i] = static_cast<float>(v_[i]);
+    std::cout.write(reinterpret_cast<const char*>(v_float.data()), v_float.size() * sizeof(float));
+    std::cout.flush();
 }
 
 void GrayScott::run() {
+    uint32_t width = N, height = N;
+    std::cout.write(reinterpret_cast<const char*>(&width), sizeof(width));
+    std::cout.write(reinterpret_cast<const char*>(&height), sizeof(height));
+    std::cout.flush();
     for (int i = 0; i <= params_.steps; ++i) {
         if (i > 0) step(i);
-        
-        if (i % params_.intermediate_interval == 0 && i < params_.steps) {
-            std::string filename = "frame_" + std::to_string(i) + ".bin";
-            save_state(filename);
-            std::cout << "Step " << i << "/" << params_.steps << " saved." << std::endl;
-        }
+        if (i % 10 == 0) stream_frame(i);
     }
-    save_state("final_state.bin");
-    std::cout << "Simulation complete. Final state saved." << std::endl;
 }

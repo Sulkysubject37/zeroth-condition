@@ -2,8 +2,7 @@
 #define GRAY_SCOTT_HPP
 
 #include <vector>
-#include <string>
-#include <nlohmann/json.hpp>
+#include <cstdint>
 
 class GrayScott {
 public:
@@ -13,11 +12,9 @@ public:
         int steps;
         double Du;
         double Dv;
-        double F_start;
-        double F_end;
-        double k;
-        std::string output_dir;
-        int intermediate_interval;
+        std::vector<double> F_path;
+        std::vector<double> k_path;
+        int video_frames;
     };
 
     explicit GrayScott(const Parameters& params);
@@ -33,7 +30,7 @@ private:
 
     void initialize();
     void step(int current_step);
-    void save_state(const std::string& filename) const;
+    void stream_frame(int current_step) const;
     double laplacian(const std::vector<double>& field, int x, int y) const;
 };
 
