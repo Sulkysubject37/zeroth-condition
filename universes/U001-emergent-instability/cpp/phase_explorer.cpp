@@ -71,9 +71,9 @@ void simulate(int N, int steps, double F, double K, double dt, double du, double
 }
 
 int main() {
-    const int resolution = 200;
-    const int sim_grid = 256;
-    const int sim_steps = 4000;
+    const int resolution = 150; // Reduced resolution to fit in time
+    const int sim_grid = 128; // Reduced grid size for faster exploration
+    const int sim_steps = 3000; // Slightly fewer steps
     const double dt = 0.8, du = 0.16, dv = 0.06;
     const double f_min = 0.02, f_max = 0.14, k_min = 0.03, k_max = 0.07;
 
@@ -82,7 +82,7 @@ int main() {
     int num_threads = std::thread::hardware_concurrency();
     if (num_threads == 0) num_threads = 4;
 
-    std::cerr << "Starting phase exploration (200x200) with " << num_threads << " threads..." << std::endl;
+    std::cerr << "Starting phase exploration (" << resolution << "x" << resolution << ") with " << num_threads << " threads..." << std::endl;
 
     std::vector<std::thread> threads;
     for (int t = 0; t < num_threads; ++t) {
@@ -94,12 +94,13 @@ int main() {
                     double k = k_min + (k_max - k_min) * r / (resolution - 1);
                     simulate(sim_grid, sim_steps, f, k, dt, du, dv, data[r * resolution + if_]);
                 }
-                if (r % 10 == 0) std::cerr << "Row " << r << " done" << std::endl;
+                std::cerr << "." << std::flush;
             }
         });
     }
 
     for (auto& th : threads) th.join();
+    std::cerr << std::endl;
 
     std::ofstream out("phase_data.bin", std::ios::binary);
     int res = resolution;
