@@ -23,12 +23,28 @@ cmake ..
 make
 ```
 
-## Run Instructions (U001)
+## Run Instructions
+
+### U001 — Emergent Instability
 ```bash
 cd universes/U001-emergent-instability
-../../builds/U001-emergent-instability configs/parameters.json
-python3 python/visualize.py outputs/final_state.bin
+../../builds/universes/U001-emergent-instability/U001_sim configs/parameters.json
+python3 python/render_stream.py
 ```
+
+### U002 — Gravitational Assembly
+```bash
+cd universes/U002-gravitational-assembly
+mkdir -p build && cd build && cmake .. && make
+cd ..
+./build/u002_sim
+python3 python/detect_stages.py
+python3 python/video.py
+```
+
+## Universes
+- **U001 — Emergent Instability**: Reaction-diffusion systems exploring forced topological collapse.
+- **U002 — Gravitational Assembly**: N-body systems exploring the bifurcation between collapse and convergence.
 
 ## Reproducibility
 Every output is reproducible. The exact state is defined by the governing equations and parameters specified in each universe's configuration file.

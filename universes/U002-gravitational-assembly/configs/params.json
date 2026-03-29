@@ -1,11 +1,11 @@
 {
-  "num_bodies": 20000,
-  "time_steps": 5000,
-  "dt": 0.01,
-  "G": 1.0,
-  "softening": 0.01,
+  "num_bodies": 10000,
+  "time_steps": 10000,
+  "dt": 0.002,
+  "G": 0.5,
+  "softening": 0.1,
   "collision_radius": 0.002,
-  "output_interval": 50,
+  "output_interval": 100,
 
   "universe_A": {
     "velocity_scale": 0.2,
@@ -13,7 +13,7 @@
   },
 
   "universe_B": {
-    "velocity_scale": 0.6,
+    "velocity_scale": 1.0,
     "mass_variance": 1.0
   }
 }

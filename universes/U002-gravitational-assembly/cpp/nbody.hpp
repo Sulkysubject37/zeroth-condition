@@ -10,6 +10,7 @@ struct Body {
     double ax, ay;
     double mass;
     bool active;
+    int id;
 };
 
 struct SimulationParams {
@@ -27,5 +28,6 @@ struct SimulationParams {
 void init_universe(std::vector<Body>& bodies, const SimulationParams& params, bool universe_B);
 void simulate_step(std::vector<Body>& bodies, const SimulationParams& params);
 void save_frame(const std::vector<Body>& bodies, const std::string& filename);
+void reset_simulation_state();
 
 #endif

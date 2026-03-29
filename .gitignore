@@ -19,4 +19,8 @@ venv/
 .DS_Store
 .vscode/
 zero/
-\n# U002 local control\nuniverses/U002-gravitational-assembly/context.md\n*.sh
+
+# U002 local control
+universes/U002-gravitational-assembly/context.md
+universes/U002-gravitational-assembly/build/
+*.sh

@@ -51,9 +51,11 @@ int main() {
     params_B.mass_variance = j["universe_B"]["mass_variance"];
 
     std::cout << "Starting Universe A simulation..." << std::endl;
+    reset_simulation_state();
     run_universe("Universe A", params_A, false);
 
     std::cout << "Starting Universe B simulation..." << std::endl;
+    reset_simulation_state();
     run_universe("Universe B", params_B, true);
 
     return 0;
